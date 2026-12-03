@@ -1,0 +1,18 @@
+seed: 42
+
+dataset:
+  name: iris_binary
+  classes: [0, 1]
+  features: [0, 1]
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+model:
+  learning_rate: 0.1
+  max_epochs: 50
+  threshold: 0.0
+
+output:
+  metrics_path: results/metrics.json
+  figures_path: results/figures/

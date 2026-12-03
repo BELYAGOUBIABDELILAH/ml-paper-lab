@@ -1,0 +1,61 @@
+{
+  "project": "01_perceptron",
+  "paper": "The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain (Rosenblatt, 1958)",
+  "seed": 42,
+  "dataset": {
+    "name": "iris_binary",
+    "classes": [
+      0,
+      1
+    ],
+    "features": [
+      0,
+      1
+    ],
+    "feature_names": [
+      "sepal length (cm)",
+      "sepal width (cm)"
+    ],
+    "total_samples": 100
+  },
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "name": "iris_binary",
+      "classes": [
+        0,
+        1
+      ],
+      "features": [
+        0,
+        1
+      ],
+      "train_ratio": 0.7,
+      "val_ratio": 0.15,
+      "test_ratio": 0.15
+    },
+    "model": {
+      "learning_rate": 0.1,
+      "max_epochs": 50,
+      "threshold": 0.0
+    },
+    "output": {
+      "metrics_path": "results/metrics.json",
+      "figures_path": "results/figures/"
+    }
+  },
+  "split": {
+    "train": 70,
+    "val": 15,
+    "test": 15
+  },
+  "metrics": {
+    "test_accuracy": 1.0,
+    "test_precision": 1.0,
+    "test_recall": 1.0,
+    "test_f1": 1.0,
+    "hardware": "CPU (AMD64, Python 3.14.4)",
+    "training_time_seconds": 0.014728,
+    "epochs_to_convergence": 2
+  }
+}

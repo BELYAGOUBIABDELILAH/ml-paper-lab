@@ -3,40 +3,85 @@
 ## What this repo is
 
 A research portfolio. Each folder in replications/ is one academic ML paper.
-The owner uploads a PDF. The agent generates analysis, plan, skeleton, and README.
-The owner writes the actual implementation.
+The agent analyzes the PDF, generates the full project structure, writes
+working implementation code, runs experiments, and commits results.
+The owner reviews and extends the work.
 
 ## Skills — load before every session
 
 - gemini-api-dev
 - caveman
-- academic-humanizer  
+- academic-humanizer
 - anti-ai-slop
+
+## Two-phase workflow
+
+### Phase A — Analysis (paper_analyzer.py)
+Run this first for every new paper:
+python tools/paper_analyzer.py papers/{filename}.pdf
+
+This generates inside replications/{slug}/:
+- analysis.md        (VERIFIED / INFERRED / UNCERTAIN tags)
+- implementation_plan.md
+- skeleton.py        (TODOs only, no implementation)
+- README.md          (template, fill results after training)
+
+### Phase B — Full implementation
+After Phase A, build the complete project structure:
+replications/{slug}/
+├── README.md
+├── paper.md
+├── reproduction_report.md
+├── configs/
+│   └── baseline.yaml
+├── notebooks/
+│   ├── 01-exploration.ipynb
+│   ├── 02-implementation-walkthrough.ipynb
+│   └── 03-results-analysis.ipynb
+├── src/
+│   ├── __init__.py
+│   ├── model.py         ← working implementation, not skeleton
+│   ├── train.py
+│   ├── evaluate.py
+│   └── visualize.py
+├── tests/
+│   ├── test_model.py
+│   └── test_metrics.py
+├── results/
+│   ├── figures/
+│   └── metrics.json
+└── data/
+    └── README.md
 
 ## Strict rules
 
-1. Never implement a paper for the owner. Generate skeleton with TODOs only.
-2. Never invent results, metrics, or paper claims.
-3. Every claim must be tagged VERIFIED, INFERRED, or UNCERTAIN.
-4. Every generated file must have the author footer.
-5. Use gemini-4-hydrogen. No other model.
-6. Keep paper_analyzer.py under 200 lines.
-7. No new dependencies beyond requirements.txt.
-8. Never modify existing replications/ folders unless explicitly asked.
+1. Every claim in analysis.md must be tagged VERIFIED, INFERRED, or UNCERTAIN.
+2. Every generated file must have the author footer.
+3. Use gemini-2.0-flash. No other model.
+4. Never invent results, metrics, or paper claims.
+5. Never modify existing replications/ folders unless explicitly asked.
+6. Seed = 42 everywhere — Python, NumPy, PyTorch.
+7. All figures saved as PNG in results/figures/ and embedded in README.md.
+8. metrics.json must exist and be populated after training runs.
 
-## When the user says "analyze this paper"
+## Dependencies allowed
 
-Run: python tools/paper_analyzer.py papers/{filename}.pdf
+Per project requirements.txt (inside each replications/{slug}/):
+- numpy
+- matplotlib
+- scikit-learn
+- torch (when needed)
+- pyyaml
+- pytest
+- jupyter
 
-## When the user says "add screenshot"
-
-Take the execution output image and add it to the ## Execution section
-of the matching replications/{slug}/README.md file.
+Root requirements.txt stays minimal: google-genai>=3.5.0 only.
 
 ## Folder naming
 
 PDF filename → lowercase → spaces to underscores → remove special chars
-Example: "Attention Is All You Need.pdf" → attention_is_all_you_need
+Prefix with two-digit number matching roadmap order.
+Example: perceptron.pdf → 01_perceptron
 
 ## Owner contact
 

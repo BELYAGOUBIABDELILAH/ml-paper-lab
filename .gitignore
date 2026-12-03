@@ -1,0 +1,37 @@
+# Data — never commit raw datasets
+data/raw/
+data/processed/
+
+# Model checkpoints
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+*.key
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Results artifacts (keep figures, ignore large outputs)
+results/raw_outputs/
+
+# OS
+.DS_Store
+Thumbs.db

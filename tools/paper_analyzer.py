@@ -1,11 +1,11 @@
-import base64
 import json
 import re
 import sys
 from pathlib import Path
 from google import genai
 
-client = genai.Client()
+client = genai.Client(http_options={"timeout": 45000, "retry_options": {"attempts": 1}})
+MODELS = ("gemini-4-hydrogen", "gemini-3.5-flash-lite")
 
 FOOTER = """---
 **Author:** Abdelilah Belyagoubi  
@@ -120,24 +120,24 @@ For each component: `# ─── Component ───`, `# Equation: ...`, `# Sec
 __FOOTER__"""
 
 
-def read_pdf_as_base64(pdf_path):
-    with open(pdf_path, "rb") as f:
-        return base64.b64encode(f.read()).decode("utf-8")
-
-
-def call_gemini(prompt, pdf_b64=None):
-    if pdf_b64:
-        contents = [
-            {"type": "document", "data": pdf_b64, "mime_type": "application/pdf"},
-            {"type": "text", "text": prompt},
-        ]
-    else:
-        contents = prompt
-    interaction = client.interactions.create(
-        model="gemini-4-hydrogen",
-        input=contents,
+def call_gemini(prompt, pdf_file=None):
+    contents = (
+        [{"type": "document", "uri": pdf_file.uri, "mime_type": pdf_file.mime_type}, {"type": "text", "text": prompt}]
+        if pdf_file else prompt
     )
-    return interaction.output_text
+    last_err = None
+    for model in MODELS:
+        try:
+            interaction = client.interactions.create(
+                model=model,
+                input=contents,
+                generation_config={"thinking_level": "medium"},
+            )
+            return interaction.output_text
+        except Exception as exc:
+            last_err = exc
+            print(f"{model} failed ({exc}); falling back...", flush=True)
+    raise last_err
 
 
 def parse_json(text):
@@ -151,8 +151,8 @@ def slugify(filename):
 
 
 def main():
-    if len(sys.argv) != 2:
-        print("Usage: python tools/paper_analyzer.py papers/<file>.pdf")
+    if len(sys.argv) not in (2, 3):
+        print("Usage: python tools/paper_analyzer.py papers/<file>.pdf [number]")
         sys.exit(1)
 
     pdf_path = Path(sys.argv[1])
@@ -161,17 +161,20 @@ def main():
         sys.exit(1)
 
     slug = slugify(pdf_path.name)
+    if len(sys.argv) == 3:
+        slug = f"{sys.argv[2].zfill(2)}_{slug}"
     out_dir = Path("replications") / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     existing = [f"{p.parent.name}/{p.name}" for p in Path("replications").glob("*/*.py") if p.parent.name != slug]
     existing_reps = "\n".join(existing) if existing else "None"
 
-    pdf_b64 = read_pdf_as_base64(pdf_path)
-    print("Pass 1: Extracting...")
-    pass1 = parse_json(call_gemini(PASS1_PROMPT, pdf_b64))
-    print("Pass 2: Verifying...")
-    pass2 = parse_json(call_gemini(PASS2_PROMPT.replace("{json_from_pass1}", json.dumps(pass1, indent=2)), pdf_b64))
-    print("Pass 3: Generating files...")
+    print("Uploading PDF...", flush=True)
+    pdf_file = client.files.upload(file=str(pdf_path))
+    print("Pass 1: Extracting...", flush=True)
+    pass1 = parse_json(call_gemini(PASS1_PROMPT, pdf_file))
+    print("Pass 2: Verifying...", flush=True)
+    pass2 = parse_json(call_gemini(PASS2_PROMPT.replace("{json_from_pass1}", json.dumps(pass1, indent=2)), pdf_file))
+    print("Pass 3: Generating files...", flush=True)
     prompt3 = (
         PASS3_PROMPT.replace("__VERIFIED_JSON__", json.dumps(pass2, indent=2))
         .replace("__EXISTING_REPS__", existing_reps)

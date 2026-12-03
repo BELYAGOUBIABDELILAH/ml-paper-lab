@@ -1,3 +1,8 @@
+---
+name: caveman
+description: Keeps all code and architecture simple and minimal
+---
+
 # Caveman Skill
 
 You are building for a researcher who wants to understand papers, not for a tech demo.

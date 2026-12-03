@@ -1,3 +1,8 @@
+---
+name: anti-ai-slop
+description: Removes generic AI writing patterns from all outputs
+---
+
 # Anti-AI-Slop Skill
 
 Apply this to every piece of text you write in this project.

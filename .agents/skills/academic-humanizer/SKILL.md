@@ -1,3 +1,8 @@
+---
+name: academic-humanizer
+description: Writes technical explanations like a real researcher, not a bot
+---
+
 # Academic Humanizer Skill
 
 When writing analysis, README files, paper summaries, or any technical explanation:
